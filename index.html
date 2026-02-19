@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>Duty Manager Pro - Dual Region Control</title>
+    <style>
+        :root { --dark: #0f172a; --blue: #38bdf8; --green: #16a34a; --viber: #7360f2; --bg: #f8fafc; --alert: #ef4444; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); overflow: hidden; }
+        
+        #sidebar { width: 380px; background: var(--dark); color: white; padding: 25px; overflow-y: auto; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.1); }
+        .box { background: rgba(255,255,255,0.07); padding: 18px; border-radius: 20px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        h3 { color: var(--blue); font-size: 11px; text-transform: uppercase; margin: 0 0 15px 0; letter-spacing: 2px; font-weight: 800; }
+        input, textarea, select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 12px; border: none; font-weight: 700; box-sizing: border-box; font-size: 14px; }
+        
+        #main { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        #canvas { width: 100%; max-width: 850px; background: white; border-radius: 45px; padding: 35px; box-shadow: 0 30px 60px rgba(15, 23, 42, 0.15); }
+        
+        .live-banner { 
+            background: #0f172a; color: white; padding: 25px; border-radius: 35px; text-align: center; 
+            margin-bottom: 25px; border: 5px solid var(--alert); animation: pulse-border 3s infinite ease-in-out;
+        }
+        .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; }
+        .big-date { font-size: 38px; font-weight: 900; color: var(--blue); }
+        .live-name { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 5px; }
+        
+        .priority-box { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .p-card { padding: 15px; border-radius: 28px; color: white; text-align: center; min-height: 180px; background: #475569; }
+        .p-info { background: rgba(255,255,255,0.1); padding: 10px 5px; border-radius: 18px; margin-bottom: 8px; font-size: 12px; }
+        
+        .btn-m { text-decoration: none; padding: 5px 10px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; margin: 2px; font-size: 10px; font-weight: 900; border: none; cursor: pointer; color: white !important; }
+        .btn-call { background: var(--green) !important; }
+        .btn-viber { background: var(--viber) !important; }
+        
+        .row { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; display: grid; grid-template-columns: 130px 1fr 1fr; gap: 15px; align-items: center; }
+        .today-row { background: #fef2f2; border-left: 8px solid var(--alert); border-radius: 0 20px 20px 0; }
+        
+        .duty-cell { text-align: right; border-left: 1px solid #eee; padding-left: 10px; }
+        .btn-gen { background: #334155; color: white; width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; }
+        .s-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 10px; margin-bottom: 5px; font-size: 11px; }
+        .del { color: #ff4757; cursor: pointer; font-weight: bold; }
+        
+        .color-ctrl { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+        .color-ctrl input { width: 50px; height: 30px; padding: 0; cursor: pointer; border: none; background: none; }
+        .edit-select { width: 100%; font-size: 11px; padding: 4px; border-radius: 6px; font-weight: 700; background: #fff; border: 1px solid #ddd; }
+
+        @keyframes pulse-border { 
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 
+            50% { transform: scale(1.005); box-shadow: 0 0 20px 5px rgba(239, 68, 68, 0.4); } 
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
+        }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <div class="box">
+        <h3>🎨 დიზაინის მართვა</h3>
+        <div class="color-ctrl">ბანერი <input type="color" id="clrBg" value="#0f172a" oninput="updateUIStyles()"></div>
+        <div class="color-ctrl">ბარათები <input type="color" id="clrReg" value="#475569" oninput="updateUIStyles()"></div>
+        <div class="color-ctrl">კანტი <input type="color" id="clrBorder" value="#ef4444" oninput="updateUIStyles()"></div>
+    </div>
+
+    <div class="box">
+        <h3>📅 პერიოდი</h3>
+        <input type="month" id="workMonth">
+        <div style="display:flex; gap:10px;">
+            <input type="number" id="rangeStart" value="1">
+            <input type="number" id="rangeEnd" value="31">
+        </div>
+        <button class="btn-gen" style="background:var(--blue); color:#000" onclick="generateSchedule()">🔄 გენერირება</button>
+    </div>
+
+    <div class="box">
+        <h3>🏔️ დასავლეთის მორიგეები</h3>
+        <input type="text" id="wInName" placeholder="სახელი გვარი">
+        <input type="text" id="wInPhone" placeholder="ტელეფონი">
+        <button class="btn-gen" style="background:#16a34a" onclick="addItem('w')">+ დამატება</button>
+        <div id="wListUI" style="margin-top:10px; max-height: 100px; overflow-y: auto;"></div>
+    </div>
+
+    <div class="box">
+        <h3>🏔️ აღმოსავლეთის მორიგეები</h3>
+        <input type="text" id="eInName" placeholder="სახელი გვარი">
+        <input type="text" id="eInPhone" placeholder="ტელეფონი">
+        <button class="btn-gen" style="background:#6366f1" onclick="addItem('e')">+ დამატება</button>
+        <div id="eListUI" style="margin-top:10px; max-height: 100px; overflow-y: auto;"></div>
+    </div>
+
+    <div class="box">
+        <h3>📞 კონტაქტები</h3>
+        <input type="text" id="ccNum" value="8888" oninput="render()">
+        <textarea id="noteTxt" placeholder="შენიშვნა..." oninput="render()"></textarea>
+    </div>
+</div>
+
+<div id="main">
+    <div id="canvas">
+        <div id="liveBanner" class="live-banner">
+            <div id="liveD" class="big-date">---</div>
+            <div class="live-grid">
+                <div>
+                    <div style="font-size:10px; color:var(--blue); font-weight:800; text-transform:uppercase;">დასავლეთი</div>
+                    <div id="wLiveN" class="live-name">- - -</div>
+                    <div id="wLiveBtns"></div>
+                </div>
+                <div>
+                    <div style="font-size:10px; color:var(--blue); font-weight:800; text-transform:uppercase;">აღმოსავლეთი</div>
+                    <div id="eLiveN" class="live-name">- - -</div>
+                    <div id="eLiveBtns"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="priority-box">
+            <div id="wBox" class="p-card"></div>
+            <div id="eBox" class="p-card"></div>
+            <div id="cBox" class="p-card" style="background:#334155;"></div>
+        </div>
+
+        <div id="noteBox" style="display:none; padding:15px; border-radius:20px; border-left:8px solid; margin-bottom:20px; background:#f1f5f9; font-weight:700;"></div>
+        
+        <div id="scheduleBody"></div>
+    </div>
+    <button class="btn-gen" style="background:var(--green); width:850px; margin-top:20px; padding:18px; font-size:18px;" onclick="exportFinal()">📋 საბოლოო HTML-ის კოპირება</button>
+</div>
+
+<script>
+    // აღმოსავლეთის სია
+    let eStaff = [
+        { name: "გიორგი ლომიძე", phone: "555558222" },
+        { name: "ვასილ გოგალაძე", phone: "557949827" },
+        { name: "შალვა გაგნიძე", phone: "551770200" },
+        { name: "გიორგი ტარყაშვილი", phone: "577385250" },
+        { name: "გუგა ბალანჩივაძე", phone: "577978792" },
+        { name: "გიორგი ბოჭორიშვილი", phone: "591927831" },
+        { name: "ბექა ტალახაძე", phone: "551982772" },
+        { name: "ალიკა ყალიჩავა", phone: "551688899" }
+    ];
+
+    // დასავლეთის სია (10 კაცი)
+    let wStaff = Array.from({length: 10}, (_, i) => ({ name: `დასავლეთი ${i+1}`, phone: "5XXXXXXXX" }));
+
+    // პასუხისმგებლები
+    let wManagers = [{name: "ზაალ გვეტაძე", phone: "568230917"}];
+    let eManagers = [{name: "თემო გელაშვილი", phone: "577698890"}, {name: "უჩა მჭედლიშვილი", phone: "599470033"}];
+
+    let schedule = [];
+    const months = ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"];
+
+    function updateUIStyles() {
+        const bg = document.getElementById('clrBg').value;
+        const regBg = document.getElementById('clrReg').value;
+        const brd = document.getElementById('clrBorder').value;
+        const banner = document.getElementById('liveBanner');
+        banner.style.background = bg;
+        banner.style.borderColor = brd;
+        document.getElementById('wBox').style.background = regBg;
+        document.getElementById('eBox').style.background = regBg;
+        document.getElementById('noteBox').style.borderColor = brd;
+    }
+
+    function addItem(type) {
+        const n = document.getElementById(type+'InName').value;
+        const p = document.getElementById(type+'InPhone').value;
+        if(n && p) {
+            if(type==='w') wStaff.push({name:n, phone:p});
+            else eStaff.push({name:n, phone:p});
+            document.getElementById(type+'InName').value='';
+            document.getElementById(type+'InPhone').value='';
+            render();
+        }
+    }
+
+    function generateSchedule() {
+        const mVal = document.getElementById('workMonth').value;
+        const s = parseInt(document.getElementById('rangeStart').value);
+        const e = parseInt(document.getElementById('rangeEnd').value);
+        if(!mVal) return;
+        schedule = [];
+        for(let d = s; d <= e; d++) {
+            schedule.push({ 
+                day: d, 
+                wPerson: wStaff[(d-s) % wStaff.length],
+                ePerson: eStaff[(d-s) % eStaff.length]
+            });
+        }
+        render();
+    }
+
+    function changeDuty(dayIdx, region, newName) {
+        const list = (region === 'w') ? wStaff : eStaff;
+        schedule[dayIdx][region === 'w' ? 'wPerson' : 'ePerson'] = list.find(p => p.name === newName);
+        render();
+    }
+
+    function render() {
+        document.getElementById('wListUI').innerHTML = wStaff.map((s, i) => `<div class="s-item">${s.name} <span class="del" onclick="wStaff.splice(${i},1);render()">✕</span></div>`).join('');
+        document.getElementById('eListUI').innerHTML = eStaff.map((s, i) => `<div class="s-item">${s.name} <span class="del" onclick="eStaff.splice(${i},1);render()">✕</span></div>`).join('');
+
+        const getViber = (num) => `viber://chat?number=%2B995${num.replace(/\s+/g, '').slice(-9)}`;
+        const drawBtns = (num) => `<div style="display:flex; gap:3px; justify-content:center; margin-top:5px;">
+            <a href="tel:${num}" class="btn-m btn-call">📞</a>
+            <a href="${getViber(num)}" class="btn-m btn-viber">💜</a>
+        </div>`;
+
+        const drawM = (list, title) => `<small style="font-size:15px; text-transform:uppercase; border-bottom:1px solid rgba(255,255,255,0.2); display:block; padding-bottom:5px; margin-bottom:10px;">${title}</small>` + 
+            list.map(p => `<div class="p-info"><b>${p.name}</b><br>${p.phone}${drawBtns(p.phone)}</div>`).join('');
+
+        document.getElementById('wBox').innerHTML = drawM(wManagers, "დასავლეთის პასუხისმგებელი");
+        document.getElementById('eBox').innerHTML = drawM(eManagers, "აღმოსავლეთის პასუხისმგებელი");
+        document.getElementById('cBox').innerHTML = `<small style="font-size:15px;">📞 IT-ქოლცენტრის შიდა ნომერი </small><b style="font-size:24px; margin:15px 0; display:block;">${document.getElementById('ccNum').value}</b><small>სამუშაო საათებია,        ორშაბათი-პარასკევი                            09:00 - 18:00</small>`;
+
+        const note = document.getElementById('noteTxt').value;
+        const nBox = document.getElementById('noteBox');
+        nBox.style.display = note ? 'block' : 'none'; nBox.innerText = note;
+
+        const mVal = document.getElementById('workMonth').value;
+        if(!mVal || !schedule.length) return;
+        const [year, month] = mVal.split('-').map(Number);
+        const today = new Date().getDate(), currM = new Date().getMonth() + 1;
+
+        document.getElementById('scheduleBody').innerHTML = schedule.map((item, idx) => {
+            const dateObj = new Date(year, month-1, item.day);
+            const hours = (dateObj.getDay() === 0 || dateObj.getDay() === 6) ? "06:00 - 06:00" : "18:00 - 06:00";
+            const isToday = (item.day === today && month === currM);
+
+            if(isToday) {
+                document.getElementById('liveD').innerText = `${item.day} ${months[month-1]}`;
+                document.getElementById('wLiveN').innerText = item.wPerson.name;
+                document.getElementById('wLiveBtns').innerHTML = `<b style="color:var(--blue);">${item.wPerson.phone}</b>` + drawBtns(item.wPerson.phone);
+                document.getElementById('eLiveN').innerText = item.ePerson.name;
+                document.getElementById('eLiveBtns').innerHTML = `<b style="color:var(--blue);">${item.ePerson.phone}</b>` + drawBtns(item.ePerson.phone);
+            }
+
+            return `<div class="row ${isToday ? 'today-row' : ''}">
+                <div><b>${item.day} ${months[month-1]}</b><br><small style="font-size:10px; color:#64748b;">${hours}</small></div>
+                <div class="duty-cell">
+                    <select class="edit-select" onchange="changeDuty(${idx}, 'w', this.value)">
+                        ${wStaff.map(s => `<option value="${s.name}" ${s.name === item.wPerson.name ? 'selected' : ''}>${s.name}</option>`).join('')}
+                    </select>
+                    <div style="font-weight:800; font-size:12px; margin:4px 0;">${item.wPerson.phone}</div>
+                    <div style="display:flex; gap:2px; justify-content:flex-end;"><a href="tel:${item.wPerson.phone}" class="btn-m btn-call">CALL</a><a href="${getViber(item.wPerson.phone)}" class="btn-m btn-viber">VIBER</a></div>
+                </div>
+                <div class="duty-cell">
+                    <select class="edit-select" onchange="changeDuty(${idx}, 'e', this.value)">
+                        ${eStaff.map(s => `<option value="${s.name}" ${s.name === item.ePerson.name ? 'selected' : ''}>${s.name}</option>`).join('')}
+                    </select>
+                    <div style="font-weight:800; font-size:12px; margin:4px 0;">${item.ePerson.phone}</div>
+                    <div style="display:flex; gap:2px; justify-content:flex-end;"><a href="tel:${item.ePerson.phone}" class="btn-m btn-call">CALL</a><a href="${getViber(item.ePerson.phone)}" class="btn-m btn-viber">VIBER</a></div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function exportFinal() {
+        const canvas = document.getElementById('canvas').cloneNode(true);
+        canvas.querySelectorAll('.edit-select').forEach(sel => {
+            const val = sel.value;
+            sel.outerHTML = `<b style="font-size:14px; display:block; color:#0f172a; margin-bottom:2px;">${val}</b>`;
+        });
+        const finalHTML = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+            body{font-family:sans-serif; background:#f8fafc; display:flex; justify-content:center; padding:20px;}
+            #canvas{width:850px; background:white; border-radius:45px; padding:35px; box-shadow:0 30px 60px rgba(0,0,0,0.1);}
+            .live-banner{background:${document.getElementById('clrBg').value}; color:white; border-radius:35px; text-align:center; padding:25px; margin-bottom:25px; border:5px solid ${document.getElementById('clrBorder').value};}
+            .live-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:15px; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px;}
+            .big-date{font-size:38px; font-weight:900; color:#38bdf8;}
+            .live-name{font-size:20px; font-weight:800; color:white;}
+            .priority-box{display:grid; grid-template-columns:1fr 1fr 1fr; gap:15px; margin-bottom:20px;}
+            .p-card{background:${document.getElementById('clrReg').value}; padding:15px; border-radius:28px; color:white; text-align:center; min-height:180px;}
+            .p-info{background:rgba(255,255,255,0.1); padding:8px 5px; border-radius:18px; margin-bottom:8px; font-size:12px;}
+            .row{padding:15px 20px; border-bottom:1px solid #eee; display:grid; grid-template-columns:130px 1fr 1fr; gap:15px; align-items:center;}
+            .today-row{background:#fef2f2; border-left:8px solid ${document.getElementById('clrBorder').value}; border-radius: 0 20px 20px 0;}
+            .duty-cell{text-align:right; border-left:1px solid #eee; padding-left:10px;}
+            .btn-m{text-decoration:none; padding:5px 10px; border-radius:8px; display:inline-flex; font-size:10px; font-weight:900; margin:2px; color:white !important; background:#16a34a;}
+            .btn-viber{background:#7360f2 !important;}
+        </style></head><body>${canvas.outerHTML}</body></html>`;
+        const el = document.createElement('textarea'); el.value = finalHTML; document.body.appendChild(el); el.select();
+        document.execCommand('copy'); document.body.removeChild(el);
+        alert("✅ კოდი დაკოპირებულია!");
+    }
+
+    window.onload = () => {
+        document.getElementById('workMonth').value = new Date().toISOString().slice(0, 7);
+        render();
+        updateUIStyles();
+    };
+</script>
+</body>
+</html>
