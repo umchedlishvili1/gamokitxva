@@ -54,9 +54,9 @@ td:last-child{text-align:right;font-weight:600}
 <div id="login" class="card">
 <h2>შესვლა</h2>
 <label class="lb" for="lu">მომხმარებელი</label>
-<input type="text" id="lu" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-bottom:10px">
+<input type="text" id="lu" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-bottom:10px">
 <label class="lb" for="lp">პაროლი</label>
-<input type="password" id="lp" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-bottom:12px">
+<input type="password" id="lp" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="margin-bottom:12px">
 <p class="msg" id="lm">მომხმარებელი ან პაროლი არასწორია.</p>
 <button class="p" id="lg" style="width:100%">შესვლა</button>
 <p style="margin:12px 0 0"><button class="lnk" id="lgh">GitHub კავშირის პარამეტრები</button></p>
@@ -163,9 +163,11 @@ td:last-child{text-align:right;font-weight:600}
 
 <p class="msg" id="warn">გთხოვთ, უპასუხოთ ყველა კითხვას.</p>
 <div class="btns">
-<button class="p" id="go">შეფასების დათვლა</button>
+<button class="p" id="go">გაგზავნა</button>
 <button class="s" id="rs">გასუფთავება</button>
 </div>
+
+<div class="card" id="thx" style="display:none;margin-top:16px"><h2>მადლობა!</h2><p style="margin:0">თქვენი შეფასება მიღებულია.</p></div>
 
 <div class="card" id="res" style="margin-top:16px">
 <h2 id="rn"></h2>
@@ -331,7 +333,7 @@ var cb=document.createElement("input");cb.type="checkbox";
 var sp=document.createElement("span");sp.textContent=L[j-1]+") "+q[j];
 cb.onchange=function(){
 w.querySelectorAll("input").forEach(function(x){if(x!==cb)x.checked=false;x.parentNode.classList.toggle("on",x.checked)});
-ans[i]=cb.checked?j-1:undefined;$("warn").style.display="none"};
+ans[i]=cb.checked?j-1:undefined;$("warn").style.display="none";$("thx").style.display="none"};
 l.appendChild(cb);l.appendChild(sp);w.appendChild(l)})(j)}
 c.appendChild(w);qs.appendChild(c)})}
 $("dt").valueAsDate=new Date();
@@ -385,13 +387,14 @@ var br=$("br");br.style.background=col;br.style.width="0";
 var tb=$("tb");tb.innerHTML=rows;
 [].forEach.call(tb.querySelectorAll("tr"),function(tr,i){tr.children[0].textContent=items[i].q;tr.children[1].textContent=items[i].a+" ("+items[i].p+")"});
 $("rc").textContent=lv;
-$("res").style.display="block";
+if(isMaster()){$("res").style.display="block";
 setTimeout(function(){br.style.width=pc+"%"},30);
-$("res").scrollIntoView({behavior:"smooth"});
+$("res").scrollIntoView({behavior:"smooth"})}
 cur={name:nm,date:$("dt").value,items:items,score:s,max:max,pc:pc,comment:$("cm").value};
-var me=sget("user"),rec=cur;
+var me=sget("user"),rec=cur;$("go").disabled=true;
 await update(function(d){(d.history[me]=d.history[me]||[]).push(rec)});
-updHC()};
+updHC();$("go").disabled=false;$("thx").style.display="block";
+if(!isMaster()){renderQs();$("cm").value="";$("emp").value="";$("thx").scrollIntoView({behavior:"smooth"})}};
 
 /* ---------- users (master) ---------- */
 function renderUs(){
@@ -536,7 +539,7 @@ try{
 var fn="submissions/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".json";
 var r=await gh(G.c,fn,"PUT",{message:"answer",content:enc(JSON.stringify(e)),branch:G.c.branch});
 if(!r.ok)throw new Error(r.status);
-$("app").innerHTML='<div class="card"><h2>მადლობა!</h2><p>თქვენი პასუხი გაიგზავნა.</p></div>'}
+$("app").innerHTML='<div class="card"><h2>მადლობა!</h2><p>თქვენი შეფასება მიღებულია.</p></div>'}
 catch(x){$("go").disabled=false;w.textContent="გაგზავნა ვერ მოხერხდა, სცადეთ თავიდან.";w.style.display="block"}}
 
 /* ---------- info (master) ---------- */
@@ -545,6 +548,7 @@ $("ies").onclick=async function(){var t=$("it").value.trim();await update(functi
 
 /* ---------- start ---------- */
 (async function(){
+$("lu").value="";$("lp").value="";setTimeout(function(){$("lu").value="";$("lp").value=""},300);
 if(location.hash.indexOf("#s=")===0){guestStart(location.hash.slice(3));return}
 if(cfg){$("lg").disabled=true;st("");await pull();$("lg").disabled=false}
 if(sget("ok")==="1")showApp()})();
