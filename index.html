@@ -174,7 +174,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <div class="card" id="lk" style="display:none">
 <h2>მომხმარებლის ლინკი</h2>
 <p class="hint">ლინკის გახსნისას პირდაპირ შეფასების ფორმა ჩნდება, მომხმარებელი და პაროლი საჭირო არ არის.</p>
-<div class="btns"><button class="p" id="lkm">ლინკის შექმნა</button><button class="s" id="lkc">კოპირება</button></div>
+<div class="btns"><button class="p" id="lkm">ლინკის შექმნა</button><button class="s" id="lkc">კოპირება</button><button class="p" id="lkt">კოპირება როგორც „გამოკითხვა“</button></div>
 <p class="msg" id="lkg" style="margin-top:10px"></p>
 <input type="text" id="lkv" readonly style="margin-top:10px;display:none">
 </div>
@@ -620,9 +620,11 @@ var c={owner:$("svo").value.trim(),repo:$("svr").value.trim(),branch:$("svb2").v
 fixRepo(c);if(!c.owner||!c.repo||!c.token){svmsg("შეავსეთ ყველა ველი.");return}
 SUB=c;svmsg("");
 if(await publishSurvey()){lset("sub",c);await update(function(d){d.sub=c});
-var l=location.href.split("#")[0]+"#s="+b64u(JSON.stringify({o:c.owner,r:c.repo,b:c.branch,t:c.token}));
+var l=shortLink(c);
 $("svl").value=l;$("svl").style.display="block";svmsg("")}};
 $("svc").onclick=function(){var v=$("svl").value;if(!v){svmsg("ჯერ შექმენით ლინკი.");return}try{navigator.clipboard.writeText(v);$("svc").textContent="დაკოპირდა ✓"}catch(e){$("svl").select()}};
+function shortLink(c){
+return location.href.split("#")[0].replace(/index\.html$/,"")+"#g="+[c.owner,c.repo,c.token].concat(c.branch==="main"?[]:[c.branch]).map(encodeURIComponent).join("~")}
 async function importSubs(){
 if(!SUB||!isMaster())return;
 try{
@@ -644,7 +646,7 @@ $("login").style.display="none";$("app").style.display="block";
 document.querySelector(".top .btns").style.display="none";$("st").style.display="none";
 $("gnw").style.display="block";$("go").textContent="გაგზავნა";$("rs").style.display="none";
 try{
-var c=JSON.parse(unb64u(code)),conf={owner:c.o,repo:c.r,branch:c.b,token:c.t};
+var p=code.split("~").map(decodeURIComponent),c=p.length>2?{o:p[0],r:p[1],t:p[2],b:p[3]||"main"}:JSON.parse(unb64u(code)),conf={owner:c.o,repo:c.r,branch:c.b,token:c.t};
 var r=await gh(conf,"survey.json","GET");if(!r.ok)throw new Error(r.status);
 var sv=JSON.parse(dec((await r.json()).content));
 G={q:sv.q,e:sv.e,i:sv.i||"",is:sv.is||null,th:sv.th||null,c:conf};fillEmp(sv.e);showInfo(G.i);renderQs()}
@@ -835,17 +837,21 @@ SUB=c;$("lkm").disabled=true;
 var ok=await publishSurvey();$("lkm").disabled=false;
 if(!ok){lkmsg("ლინკი ვერ შეიქმნა. შეამოწმეთ ინტერნეტი და პასუხების repository-ს token.");return}
 if(isMaster()&&JSON.stringify(DB.sub)!==JSON.stringify(c))await update(function(d){d.sub=c});
-$("lkv").value=location.href.split("#")[0]+"#s="+b64u(JSON.stringify({o:c.owner,r:c.repo,b:c.branch,t:c.token}));
+$("lkv").value=shortLink(c);
 $("lkv").style.display="block"};
 $("lkc").onclick=function(){var v=$("lkv").value;if(!v){lkmsg("ჯერ შექმენით ლინკი.");return}
 $("lkv").select();navigator.clipboard.writeText(v).then(function(){$("lkc").textContent="დაკოპირდა ✓"}).catch(function(){lkmsg("მონიშნული ლინკი ხელით დააკოპირეთ.")})};
-window.addEventListener("hashchange",function(){if(location.hash.indexOf("#s=")===0||location.hash.indexOf("#c=")===0)location.reload()});
+$("lkt").onclick=function(){var v=$("lkv").value;if(!v){lkmsg("ჯერ შექმენით ლინკი.");return}
+var a=el("a","","გამოკითხვა");a.href=v;
+try{navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([a.outerHTML],{type:"text/html"}),"text/plain":new Blob([v],{type:"text/plain"})})]).then(function(){$("lkt").textContent="დაკოპირდა ✓"}).catch(function(){lkmsg("ვერ დაკოპირდა, გამოიყენეთ ღილაკი „კოპირება“.")})}
+catch(e){lkmsg("ეს ბრაუზერი ამას ვერ აკეთებს, გამოიყენეთ ღილაკი „კოპირება“.")}};
+window.addEventListener("hashchange",function(){if(/^#[sgc]=/.test(location.hash))location.reload()});
 
 /* ---------- start ---------- */
 (async function(){
 if(location.hash.indexOf("#c=")===0){try{var cc=JSON.parse(unb64u(location.hash.slice(3)));cfg={owner:cc.o,repo:cc.r,branch:cc.b,path:cc.p,token:cc.t};lset("gh",cfg)}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
 $("lu").value="";$("lp").value="";setTimeout(function(){$("lu").value="";$("lp").value=""},300);
-if(location.hash.indexOf("#s=")===0){guestStart(location.hash.slice(3));return}
+if(/^#[sg]=/.test(location.hash)){guestStart(location.hash.slice(3));return}
 if(cfg){$("lg").disabled=true;st("");await pull();$("lg").disabled=false}
 if(sget("ok")==="1")showApp()})();
 </script>
