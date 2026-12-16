@@ -9,7 +9,8 @@
     "ex": true,
     "eq": true,
     "ei": true,
-    "ee": true
+    "ee": true,
+    "del": true
    }
   }
  ],
