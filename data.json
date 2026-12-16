@@ -2,9 +2,20 @@
  "users": [
   {
    "name": "ucha",
-   "ph": "b31a353e327f4cf49bb8e1cbf8e260999b6861d07af279350a31a5b74720fc42"
+   "ph": "b31a353e327f4cf49bb8e1cbf8e260999b6861d07af279350a31a5b74720fc42",
+   "p": {
+    "ev": true,
+    "all": true,
+    "ex": true,
+    "eq": false,
+    "ei": false,
+    "ee": false
+   }
   }
  ],
  "history": {},
- "questions": null
+ "questions": null,
+ "employees": null,
+ "imported": [],
+ "info": ""
 }
