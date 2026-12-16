@@ -93,6 +93,7 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <button class="s" id="tem" style="display:none">თანამშრომლები</button>
 <button class="s" id="tsv" style="display:none">გამოკითხვის ლინკი</button>
 <button class="s" id="te" style="display:none">კითხვების რედაქტირება</button>
+<button class="s" id="tul" style="display:none">მომხმარებლის ლინკი</button>
 <button class="s" id="tev">შეფასებები</button>
 <button class="s" id="tfl" style="display:none">ფაილები</button>
 <button class="s" id="tth" style="display:none">იერსახე</button>
@@ -123,8 +124,8 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <div class="btns"><button class="p" id="au">დამატება</button><button class="s" id="xu">ექსპორტი (ასლი)</button><button class="s" id="iu">იმპორტი</button><button class="s" id="mp">ჩემი (master) პაროლის შეცვლა</button></div>
 <input type="file" id="fu" accept=".json" style="display:none">
 <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
-<p class="hint">ლინკი მომხმარებლისთვის: გახსნისას საიტი თავისით დაუკავშირდება GitHub-ს და მომხმარებელს მხოლოდ შესვლა დასჭირდება. ლინკში ჩაშენებულია token, ამიტომ გაუგზავნეთ მხოლოდ სანდო ადამიანს.</p>
-<div class="btns"><button class="s" id="ulk">მომხმარებლის ლინკის შექმნა</button><button class="s" id="ulc">კოპირება</button></div>
+<p class="hint">ლინკი თანამშრომელი იუზერის მოწყობილობის დასაკავშირებლად (შესვლა საჭიროა). შეფასების შესავსებად პაროლის გარეშე გამოიყენეთ ზედა ღილაკი „მომხმარებლის ლინკი“. ლინკში ჩაშენებულია token, ამიტომ გაუგზავნეთ მხოლოდ სანდო ადამიანს.</p>
+<div class="btns"><button class="s" id="ulk">დაკავშირების ლინკის შექმნა</button><button class="s" id="ulc">კოპირება</button></div>
 <input type="text" id="ulv" readonly style="margin-top:10px;display:none">
 </div>
 
@@ -168,6 +169,14 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <div class="btns" style="margin-bottom:12px"><button class="p" id="rpb">არჩეული თანამშრომლის ანგარიში</button></div>
 <div id="rep"></div>
 <div id="evl"></div>
+</div>
+
+<div class="card" id="lk" style="display:none">
+<h2>მომხმარებლის ლინკი</h2>
+<p class="hint">ლინკის გახსნისას პირდაპირ შეფასების ფორმა ჩნდება, მომხმარებელი და პაროლი საჭირო არ არის.</p>
+<div class="btns"><button class="p" id="lkm">ლინკის შექმნა</button><button class="s" id="lkc">კოპირება</button></div>
+<p class="msg" id="lkg" style="margin-top:10px"></p>
+<input type="text" id="lkv" readonly style="margin-top:10px;display:none">
 </div>
 
 <div class="card" id="fl">
@@ -383,7 +392,7 @@ $("lp").addEventListener("keydown",function(e){if(e.key==="Enter")tryLogin()});
 $("lo").onclick=function(){sset("ok","");sset("user","");sset("master","");location.reload()};
 function isMaster(){return sget("master")==="1"}
 function showApp(){
-var vis={te:can("eq"),tu:isMaster(),tem:can("ee"),tsv:isMaster(),tin:can("ei"),ea:can("ex"),fx:can("ex"),fbk:isMaster(),tfl:isMaster(),tth:isMaster()};
+var vis={te:can("eq"),tu:isMaster(),tem:can("ee"),tsv:isMaster(),tin:can("ei"),ea:can("ex"),fx:can("ex"),fbk:isMaster(),tul:can("lnk"),tfl:isMaster(),tth:isMaster()};
 Object.keys(vis).forEach(function(i){$(i).style.display=vis[i]?"":"none"});
 $("go").style.display=can("ev")?"":"none";
 fillEmp(getEmps());showInfo(getInfo());
@@ -494,8 +503,8 @@ updHC();$("go").disabled=false;$("thx").style.display="block";
 if(!isMaster()){renderQs();$("cm").value="";$("emp").value="";$("thx").scrollIntoView({behavior:"smooth"})}};
 
 /* ---------- users (master) ---------- */
-var PL=[["ev","შეფასების გაგზავნა"],["all","ყველა შეფასების ნახვა"],["ex","Excel ექსპორტი"],["eq","კითხვების რედაქტირება"],["ei","ინფორმაციის რედაქტირება"],["ee","თანამშრომლების რედაქტირება"],["del","შეფასებების წაშლა"]];
-var PD={ev:true,all:false,ex:true,eq:false,ei:false,ee:false,del:false};
+var PL=[["ev","შეფასების გაგზავნა"],["all","ყველა შეფასების ნახვა"],["ex","Excel ექსპორტი"],["eq","კითხვების რედაქტირება"],["ei","ინფორმაციის რედაქტირება"],["ee","თანამშრომლების რედაქტირება"],["del","შეფასებების წაშლა"],["lnk","მომხმარებლის ლინკის შექმნა"]];
+var PD={ev:true,all:false,ex:true,eq:false,ei:false,ee:false,del:false,lnk:false};
 function perms(n){var u=DB.users.filter(function(x){return x.name===n})[0];return Object.assign({},PD,(u&&u.p)||{})}
 function can(k){return isMaster()||(sget("ok")==="1"&&!!perms(sget("user"))[k])}
 function renderUs(){
@@ -610,7 +619,7 @@ $("svb").onclick=async function(){
 var c={owner:$("svo").value.trim(),repo:$("svr").value.trim(),branch:$("svb2").value.trim()||"main",token:$("svt").value.trim()};
 fixRepo(c);if(!c.owner||!c.repo||!c.token){svmsg("შეავსეთ ყველა ველი.");return}
 SUB=c;svmsg("");
-if(await publishSurvey()){lset("sub",c);
+if(await publishSurvey()){lset("sub",c);await update(function(d){d.sub=c});
 var l=location.href.split("#")[0]+"#s="+b64u(JSON.stringify({o:c.owner,r:c.repo,b:c.branch,t:c.token}));
 $("svl").value=l;$("svl").style.display="block";svmsg("")}};
 $("svc").onclick=function(){var v=$("svl").value;if(!v){svmsg("ჯერ შექმენით ლინკი.");return}try{navigator.clipboard.writeText(v);$("svc").textContent="დაკოპირდა ✓"}catch(e){$("svl").select()}};
@@ -812,6 +821,25 @@ $("tth").onclick=function(){toggle("th",function(){var t=getTheme();$("tac").val
 async function saveTH(t){await update(function(d){d.theme=t});applyTheme(getTheme());publishSurvey();$("th").style.display="none"}
 $("ths").onclick=function(){saveTH(readTH())};
 $("thr").onclick=function(){saveTH(null)};
+
+/* ---------- no-login user link ---------- */
+function lkmsg(t){$("lkg").textContent=t;$("lkg").style.display=t?"block":"none"}
+$("tul").onclick=function(){toggle("lk",function(){lkmsg("")})};
+$("lkm").onclick=async function(){
+lkmsg("");$("lkv").style.display="none";$("lkv").value="";
+if(cfg)await pull();
+if(!can("lnk")){lkmsg("ლინკის შექმნის უფლება არ გაქვთ.");return}
+var c=(isMaster()&&SUB)||DB.sub;
+if(!c){lkmsg("ჯერ master-მა უნდა შეავსოს „გამოკითხვის ლინკი“ (პასუხების repository და token).");return}
+SUB=c;$("lkm").disabled=true;
+var ok=await publishSurvey();$("lkm").disabled=false;
+if(!ok){lkmsg("ლინკი ვერ შეიქმნა. შეამოწმეთ ინტერნეტი და პასუხების repository-ს token.");return}
+if(isMaster()&&JSON.stringify(DB.sub)!==JSON.stringify(c))await update(function(d){d.sub=c});
+$("lkv").value=location.href.split("#")[0]+"#s="+b64u(JSON.stringify({o:c.owner,r:c.repo,b:c.branch,t:c.token}));
+$("lkv").style.display="block"};
+$("lkc").onclick=function(){var v=$("lkv").value;if(!v){lkmsg("ჯერ შექმენით ლინკი.");return}
+$("lkv").select();navigator.clipboard.writeText(v).then(function(){$("lkc").textContent="დაკოპირდა ✓"}).catch(function(){lkmsg("მონიშნული ლინკი ხელით დააკოპირეთ.")})};
+window.addEventListener("hashchange",function(){if(location.hash.indexOf("#s=")===0||location.hash.indexOf("#c=")===0)location.reload()});
 
 /* ---------- start ---------- */
 (async function(){
