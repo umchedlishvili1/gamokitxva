@@ -114,6 +114,10 @@ td:last-child{text-align:right;font-weight:600}
 <p class="msg" id="um"></p>
 <div class="btns"><button class="p" id="au">დამატება</button><button class="s" id="xu">ექსპორტი (ასლი)</button><button class="s" id="iu">იმპორტი</button><button class="s" id="mp">ჩემი (master) პაროლის შეცვლა</button></div>
 <input type="file" id="fu" accept=".json" style="display:none">
+<hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+<p class="hint">ლინკი მომხმარებლისთვის: გახსნისას საიტი თავისით დაუკავშირდება GitHub-ს და მომხმარებელს მხოლოდ შესვლა დასჭირდება. ლინკში ჩაშენებულია token, ამიტომ გაუგზავნეთ მხოლოდ სანდო ადამიანს.</p>
+<div class="btns"><button class="s" id="ulk">მომხმარებლის ლინკის შექმნა</button><button class="s" id="ulc">კოპირება</button></div>
+<input type="text" id="ulv" readonly style="margin-top:10px;display:none">
 </div>
 
 <div class="card" id="em">
@@ -307,7 +311,10 @@ $("lp").addEventListener("keydown",function(e){if(e.key==="Enter")tryLogin()});
 $("lo").onclick=function(){sset("ok","");sset("user","");sset("master","");location.reload()};
 function isMaster(){return sget("master")==="1"}
 function showApp(){
-["te","tu","tem","tsv","tin"].forEach(function(i){$(i).style.display=isMaster()?"":"none"});fillEmp(getEmps());showInfo(getInfo());
+var vis={te:can("eq"),tu:isMaster(),tem:can("ee"),tsv:isMaster(),tin:can("ei"),ea:can("ex")};
+Object.keys(vis).forEach(function(i){$(i).style.display=vis[i]?"":"none"});
+$("go").style.display=can("ev")?"":"none";
+fillEmp(getEmps());showInfo(getInfo());
 $("login").style.display="none";$("gh").style.display="none";$("app").style.display="block";
 Q=getQ();renderQs();updHC();if(isMaster())importSubs();
 if(!cfg)st("GitHub არ არის დაკავშირებული, მონაცემები ინახება მხოლოდ ამ ბრაუზერში.",1)}
@@ -361,7 +368,7 @@ $("dq").onclick=async function(){if(confirm("დაბრუნდეს სა�
 function entries(){
 var a=[];
 Object.keys(DB.history).forEach(function(u){
-if(!isMaster()&&u!==sget("user"))return;
+if(!can("all")&&u!==sget("user"))return;
 (DB.history[u]||[]).forEach(function(e){var c=Object.assign({},e);c.by=u+(e.guest?" — "+e.guest:"");a.push(c)})});
 return a}
 function updHC(){$("hc").textContent=entries().length}
@@ -397,18 +404,31 @@ updHC();$("go").disabled=false;$("thx").style.display="block";
 if(!isMaster()){renderQs();$("cm").value="";$("emp").value="";$("thx").scrollIntoView({behavior:"smooth"})}};
 
 /* ---------- users (master) ---------- */
+var PL=[["ev","შეფასების გაგზავნა"],["all","ყველა შეფასების ნახვა"],["ex","Excel ექსპორტი"],["eq","კითხვების რედაქტირება"],["ei","ინფორმაციის რედაქტირება"],["ee","თანამშრომლების რედაქტირება"]];
+var PD={ev:true,all:false,ex:true,eq:false,ei:false,ee:false};
+function perms(n){var u=DB.users.filter(function(x){return x.name===n})[0];return Object.assign({},PD,(u&&u.p)||{})}
+function can(k){return isMaster()||(sget("ok")==="1"&&!!perms(sget("user"))[k])}
 function renderUs(){
 var l=$("ul");l.innerHTML="";var us=DB.users;
 if(!us.length){l.textContent="დამატებული მომხმარებელი ჯერ არ არის.";return}
 us.forEach(function(u){
-var d=document.createElement("div");d.className="eq";d.style.cssText="display:flex;justify-content:space-between;align-items:center";
-var sp=document.createElement("span");sp.textContent=u.name;
+var d=document.createElement("div");d.className="eq";
+var h=document.createElement("div");h.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap";
+var sp=document.createElement("b");sp.textContent=u.name;
 var b=document.createElement("button");b.className="d";b.textContent="წაშლა";
 b.onclick=async function(){if(confirm("წაიშალოს: "+u.name+"?")){await update(function(d){d.users=d.users.filter(function(x){return x.name!==u.name})});renderUs()}};
 var rb=document.createElement("button");rb.className="s";rb.textContent="პაროლის შეცვლა";
 rb.onclick=async function(){var np=prompt("ახალი პაროლი მომხმარებლისთვის: "+u.name);if(!np)return;var ph=await hash(normP(np));await update(function(d){d.users.forEach(function(x){if(x.name===u.name)x.ph=ph})});umsg("")};
 var bx=document.createElement("div");bx.style.cssText="display:flex;gap:6px";bx.appendChild(rb);bx.appendChild(b);
-d.appendChild(sp);d.appendChild(bx);l.appendChild(d)})}
+h.appendChild(sp);h.appendChild(bx);d.appendChild(h);
+var pw=document.createElement("div");pw.style.cssText="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px";
+var pm=perms(u.name);
+PL.forEach(function(k){
+var lb=document.createElement("label");lb.style.cssText="display:flex;align-items:center;gap:6px;font-size:.88rem;cursor:pointer";
+var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!pm[k[0]];
+cb.onchange=function(){var v=cb.checked;update(function(dd){dd.users.forEach(function(x){if(x.name===u.name){x.p=Object.assign({},PD,x.p||{});x.p[k[0]]=v}})})};
+lb.appendChild(cb);lb.appendChild(document.createTextNode(k[1]));pw.appendChild(lb)});
+d.appendChild(pw);l.appendChild(d)})}
 function umsg(t){$("um").textContent=t;$("um").style.display=t?"block":"none"}
 $("tu").onclick=function(){var e=$("us");if(e.style.display==="block"){e.style.display="none"}else{umsg("");renderUs();e.style.display="block"}};
 $("au").onclick=async function(){
@@ -546,8 +566,17 @@ catch(x){$("go").disabled=false;w.textContent="გაგზავნა ვე�
 $("tin").onclick=function(){var e=$("ie");if(e.style.display==="block"){e.style.display="none"}else{$("it").value=getInfo();e.style.display="block"}};
 $("ies").onclick=async function(){var t=$("it").value.trim();await update(function(d){d.info=t});showInfo(t);publishSurvey(true);$("ie").style.display="none"};
 
+/* ---------- pre-connected user link ---------- */
+$("ulk").onclick=function(){
+if(!cfg){umsg("ჯერ დააკავშირეთ GitHub (ზედა ღილაკი GitHub).");return}
+umsg("");
+$("ulv").value=location.href.split("#")[0]+"#c="+b64u(JSON.stringify({o:cfg.owner,r:cfg.repo,b:cfg.branch,p:cfg.path,t:cfg.token}));
+$("ulv").style.display="block"};
+$("ulc").onclick=function(){var v=$("ulv").value;if(!v){umsg("ჯერ შექმენით ლინკი.");return}try{navigator.clipboard.writeText(v);$("ulc").textContent="დაკოპირდა ✓"}catch(e){$("ulv").select()}};
+
 /* ---------- start ---------- */
 (async function(){
+if(location.hash.indexOf("#c=")===0){try{var cc=JSON.parse(unb64u(location.hash.slice(3)));cfg={owner:cc.o,repo:cc.r,branch:cc.b,path:cc.p,token:cc.t};lset("gh",cfg)}catch(e){}history.replaceState(null,"",location.pathname+location.search)}
 $("lu").value="";$("lp").value="";setTimeout(function(){$("lu").value="";$("lp").value=""},300);
 if(location.hash.indexOf("#s=")===0){guestStart(location.hash.slice(3));return}
 if(cfg){$("lg").disabled=true;st("");await pull();$("lg").disabled=false}
