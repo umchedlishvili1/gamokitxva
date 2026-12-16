@@ -10,7 +10,8 @@
     "eq": true,
     "ei": true,
     "ee": true,
-    "del": true
+    "del": true,
+    "lnk": true
    }
   }
  ],
