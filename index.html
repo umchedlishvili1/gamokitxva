@@ -17,7 +17,7 @@ h1{font-size:1.5rem;margin:0}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font-size:1.05rem;margin:0 0 10px}
 .num{display:inline-block;background:var(--ac);color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:.85rem;margin-right:8px}
-input[type=text],input[type=password],input[type=date],textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=text],input[type=password],input[type=date],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:520px){.row{grid-template-columns:1fr}}
 label.lb{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
@@ -29,7 +29,7 @@ label.lb{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
 .p{background:var(--ac);color:#fff}.s{background:var(--acbg);color:var(--ac)}.d{background:transparent;color:var(--r);padding:6px 10px}
-#res,#ed,#us,#gh,#app{display:none}
+#res,#ed,#us,#gh,#em,#sv,#ie,#app{display:none}
 .big{font-size:2.2rem;font-weight:700}
 .bar{height:12px;background:var(--bd);border-radius:8px;overflow:hidden;margin:8px 0 14px}
 .bar i{display:block;height:100%;width:0;transition:width .5s}
@@ -84,6 +84,9 @@ td:last-child{text-align:right;font-weight:600}
 <button class="s" id="rf">↻ განახლება</button>
 <button class="s" id="tg">GitHub</button>
 <button class="s" id="tu" style="display:none">მომხმარებლები</button>
+<button class="s" id="tin" style="display:none">ინფორმაცია</button>
+<button class="s" id="tem" style="display:none">თანამშრომლები</button>
+<button class="s" id="tsv" style="display:none">გამოკითხვის ლინკი</button>
 <button class="s" id="te" style="display:none">კითხვების რედაქტირება</button>
 <button class="s" id="ea">ყველა შეფასება Excel-ში (<span id="hc">0</span>)</button>
 <button class="d" id="lo">გასვლა</button>
@@ -109,15 +112,46 @@ td:last-child{text-align:right;font-weight:600}
 <input type="text" id="npw" placeholder="პაროლი" autocapitalize="none" autocorrect="off" spellcheck="false">
 </div>
 <p class="msg" id="um"></p>
-<div class="btns"><button class="p" id="au">დამატება</button><button class="s" id="xu">ექსპორტი (ასლი)</button><button class="s" id="iu">იმპორტი</button></div>
+<div class="btns"><button class="p" id="au">დამატება</button><button class="s" id="xu">ექსპორტი (ასლი)</button><button class="s" id="iu">იმპორტი</button><button class="s" id="mp">ჩემი (master) პაროლის შეცვლა</button></div>
 <input type="file" id="fu" accept=".json" style="display:none">
 </div>
 
+<div class="card" id="em">
+<h2>თანამშრომლები</h2>
+<p class="hint">თითო სტრიქონზე ერთი სახელი და გვარი.</p>
+<textarea id="emt" rows="10"></textarea>
+<div class="btns" style="margin-top:10px"><button class="p" id="ems">შენახვა</button></div>
+</div>
+
+<div class="card" id="sv">
+<h2>გამოკითხვის ლინკი (რეგისტრაციის გარეშე)</h2>
+<p class="hint">ლინკის მქონე ადამიანი ავსებს ფორმას და პასუხი იგზავნება ცალკე repository-ში (მაგ. <b>gamokitxva-answers</b>, Private, შექმენით README-ით). Token ლინკშია ჩაშენებული, ამიტომ გამოიყენეთ <b>ცალკე token მხოლოდ ამ repository-სთვის</b> (Contents: Read and write). მთავარ repository-ს token აქ არ ჩასვათ.</p>
+<div class="row">
+<div><label class="lb" for="svo">Owner</label><input type="text" id="svo" autocapitalize="none" spellcheck="false"></div>
+<div><label class="lb" for="svr">Repository</label><input type="text" id="svr" autocapitalize="none" spellcheck="false"></div>
+<div><label class="lb" for="svb2">Branch</label><input type="text" id="svb2" value="main" autocapitalize="none" spellcheck="false"></div>
+<div><label class="lb" for="svt">Token</label><input type="password" id="svt" autocomplete="off" spellcheck="false"></div>
+</div>
+<p class="msg" id="svm"></p>
+<div class="btns" style="margin-top:12px"><button class="p" id="svb">ლინკის შექმნა და გამოქვეყნება</button><button class="s" id="svc">ლინკის კოპირება</button></div>
+<input type="text" id="svl" readonly style="margin-top:10px;display:none">
+</div>
+
+<div class="card" id="ie">
+<h2>ინფორმაცია მომხმარებლებისთვის</h2>
+<p class="hint">ეს ტექსტი გამოჩნდება მომხმარებლების ეკრანზე თანამშრომლის არჩევამდე, ასევე გამოკითხვის ლინკზე.</p>
+<textarea id="it" rows="6" placeholder="დაწერეთ ინფორმაცია…"></textarea>
+<div class="btns" style="margin-top:10px"><button class="p" id="ies">შენახვა</button></div>
+</div>
+
+<div class="card" id="ib" style="display:none;white-space:pre-wrap"></div>
+
 <div class="card noprint">
 <div class="row">
-<div><label class="lb" for="emp">თანამშრომელი</label><input type="text" id="emp" placeholder="სახელი გვარი"></div>
+<div><label class="lb" for="emp">თანამშრომელი</label><select id="emp"></select></div>
 <div><label class="lb" for="dt">თარიღი</label><input type="date" id="dt"></div>
 </div>
+<div id="gnw" style="display:none;margin-top:10px"><label class="lb" for="gname">თქვენი სახელი (სურვილისამებრ)</label><input type="text" id="gname"></div>
 </div>
 
 <div id="qs"></div>
@@ -189,7 +223,9 @@ var DEF=[
 ["დეტალებზე ყურადღება","ყურადღებიანი","საშუალო","უყურადღებო"],
 ["პროფესიონალიზმი და ეთიკა","სანიმუშო","დამაკმაყოფილებელი","არადამაკმაყოფილებელი"]
 ];
-function norm(d){d=d&&typeof d==="object"?d:{};if(!Array.isArray(d.users))d.users=[];if(!d.history||typeof d.history!=="object")d.history={};if(!Array.isArray(d.questions))d.questions=null;return d}
+var EMP=["ალექსანდრე ტუხაშვილი","გიორგი ლომიძე","ვასილ გოგალაძე","შალვა გაგნიძე","აკო ყალიჩავა","ზაზა დემეტრაშვილი","გიორგი ბოჭორიშვილი","გიორგი ტარყაშვილი","გიორგი აბრამიძე","კობა კოჩალიძე","გუგა ბალანჩივაძე"];
+var G=null;
+function norm(d){d=d&&typeof d==="object"?d:{};if(!Array.isArray(d.users))d.users=[];if(!d.history||typeof d.history!=="object")d.history={};if(!Array.isArray(d.questions))d.questions=null;if(!Array.isArray(d.employees))d.employees=null;if(!Array.isArray(d.imported))d.imported=[];if(typeof d.info!=="string")d.info="";return d}
 var DB=norm(lget("db",null));
 (function(){ /* ძველი ვერსიის ლოკალური მონაცემების გადმოტანა */
 if(lget("db",null))return;
@@ -259,7 +295,7 @@ async function tryLogin(){
 try{
 var u=$("lu").value.trim().toLowerCase(),pw=normP($("lp").value);
 var uh=await hash(u),ph=await hash(pw),ok=false,master=false;
-if(uh===UH&&ph===PH){ok=true;master=true}
+if(uh===UH&&ph===(DB.mph||PH)){ok=true;master=true}
 else{DB.users.forEach(function(x){if(x.name===u&&x.ph===ph)ok=true})}
 if(ok){sset("ok","1");sset("user",u);sset("master",master?"1":"");showApp()}
 else{$("lm").textContent="მომხმარებელი ან პაროლი არასწორია.";$("lm").style.display="block"}
@@ -269,14 +305,18 @@ $("lp").addEventListener("keydown",function(e){if(e.key==="Enter")tryLogin()});
 $("lo").onclick=function(){sset("ok","");sset("user","");sset("master","");location.reload()};
 function isMaster(){return sget("master")==="1"}
 function showApp(){
-$("te").style.display=isMaster()?"":"none";$("tu").style.display=isMaster()?"":"none";
+["te","tu","tem","tsv","tin"].forEach(function(i){$(i).style.display=isMaster()?"":"none"});fillEmp(getEmps());showInfo(getInfo());
 $("login").style.display="none";$("gh").style.display="none";$("app").style.display="block";
-Q=getQ();renderQs();updHC();
+Q=getQ();renderQs();updHC();if(isMaster())importSubs();
 if(!cfg)st("GitHub არ არის დაკავშირებული, მონაცემები ინახება მხოლოდ ამ ბრაუზერში.",1)}
 
 /* ---------- questions ---------- */
 var Q=DEF,ans=[],L=["ა","ბ","გ"];
-function getQ(){return DB.questions||DEF}
+function getQ(){return G?G.q:(DB.questions||DEF)}
+function getEmps(){return G?G.e:(DB.employees||EMP)}
+function getInfo(){return G?(G.i||""):(DB.info||"")}
+function showInfo(t){var e=$("ib");e.textContent=t||"";e.style.display=t?"block":"none"}
+function fillEmp(list){var s=$("emp");s.innerHTML="";var o=document.createElement("option");o.value="";o.textContent="აირჩიე თანამშრომელი";s.appendChild(o);list.forEach(function(n){var x=document.createElement("option");x.value=n;x.textContent=n;s.appendChild(x)})}
 function hasAns(){return ans.some(function(x){return x!==undefined})}
 function renderQs(){
 Q=getQ();
@@ -312,15 +352,15 @@ var n=[];$("el").querySelectorAll(".eq").forEach(function(d){
 var t=d.querySelector(".eqt").value.trim(),o=[].map.call(d.querySelectorAll(".eqo"),function(x){return x.value.trim()});
 if(t&&o[0]&&o[1]&&o[2])n.push([t,o[0],o[1],o[2]])});
 if(!n.length)return;
-await update(function(d){d.questions=n});renderQs();$("ed").style.display="none"};
-$("dq").onclick=async function(){if(confirm("დაბრუნდეს საწყისი კითხვები?")){await update(function(d){d.questions=null});renderQs();openEd()}};
+await update(function(d){d.questions=n});renderQs();$("ed").style.display="none";publishSurvey(true)};
+$("dq").onclick=async function(){if(confirm("დაბრუნდეს საწყისი კითხვები?")){await update(function(d){d.questions=null});renderQs();openEd();publishSurvey(true)}};
 
 /* ---------- history ---------- */
 function entries(){
 var a=[];
 Object.keys(DB.history).forEach(function(u){
 if(!isMaster()&&u!==sget("user"))return;
-(DB.history[u]||[]).forEach(function(e){var c=Object.assign({},e);c.by=u;a.push(c)})});
+(DB.history[u]||[]).forEach(function(e){var c=Object.assign({},e);c.by=u+(e.guest?" — "+e.guest:"");a.push(c)})});
 return a}
 function updHC(){$("hc").textContent=entries().length}
 
@@ -328,8 +368,11 @@ function updHC(){$("hc").textContent=entries().length}
 var cur=null;
 $("rs").onclick=function(){renderQs();$("cm").value=""};
 $("go").onclick=async function(){
+if(G)return guestSubmit();
+var w=$("warn");
+if(!$("emp").value){w.textContent="აირჩიეთ თანამშრომელი.";w.style.display="block";return}
 var Qs=getQ();
-for(var i=0;i<Qs.length;i++){if(ans[i]===undefined){$("warn").style.display="block";return}}
+for(var i=0;i<Qs.length;i++){if(ans[i]===undefined){w.textContent="გთხოვთ, უპასუხოთ ყველა კითხვას.";w.style.display="block";return}}
 var s=0,rows="",items=[];
 Qs.forEach(function(q,i){var p=3-ans[i];s+=p;rows+="<tr><td></td><td></td></tr>";items.push({q:q[0],a:q[ans[i]+1],p:p})});
 var max=Qs.length*3,pc=Math.round(s/max*100);
@@ -359,7 +402,10 @@ var d=document.createElement("div");d.className="eq";d.style.cssText="display:fl
 var sp=document.createElement("span");sp.textContent=u.name;
 var b=document.createElement("button");b.className="d";b.textContent="წაშლა";
 b.onclick=async function(){if(confirm("წაიშალოს: "+u.name+"?")){await update(function(d){d.users=d.users.filter(function(x){return x.name!==u.name})});renderUs()}};
-d.appendChild(sp);d.appendChild(b);l.appendChild(d)})}
+var rb=document.createElement("button");rb.className="s";rb.textContent="პაროლის შეცვლა";
+rb.onclick=async function(){var np=prompt("ახალი პაროლი მომხმარებლისთვის: "+u.name);if(!np)return;var ph=await hash(normP(np));await update(function(d){d.users.forEach(function(x){if(x.name===u.name)x.ph=ph})});umsg("")};
+var bx=document.createElement("div");bx.style.cssText="display:flex;gap:6px";bx.appendChild(rb);bx.appendChild(b);
+d.appendChild(sp);d.appendChild(bx);l.appendChild(d)})}
 function umsg(t){$("um").textContent=t;$("um").style.display=t?"block":"none"}
 $("tu").onclick=function(){var e=$("us");if(e.style.display==="block"){e.style.display="none"}else{umsg("");renderUs();e.style.display="block"}};
 $("au").onclick=async function(){
@@ -409,12 +455,97 @@ if(!cfg){st("GitHub არ არის დაკავშირებული.
 var before=JSON.stringify(DB.questions);
 if(await pull()){
 if(JSON.stringify(DB.questions)!==before&&!hasAns())renderQs();
-updHC();if($("us").style.display==="block")renderUs()}}
+updHC();showInfo(getInfo());if($("us").style.display==="block")renderUs();importSubs()}}
 $("rf").onclick=refresh;
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&sget("ok")==="1"&&cfg)refresh()});
 
+/* ---------- master password, employees ---------- */
+$("mp").onclick=async function(){var np=prompt("ახალი პაროლი (master):");if(!np)return;var ph=await hash(normP(np));await update(function(d){d.mph=ph});umsg("")};
+$("tem").onclick=function(){var e=$("em");if(e.style.display==="block"){e.style.display="none"}else{$("emt").value=getEmps().join("\n");e.style.display="block"}};
+$("ems").onclick=async function(){
+var l=$("emt").value.split("\n").map(function(x){return x.trim()}).filter(Boolean);if(!l.length)return;
+await update(function(d){d.employees=l});fillEmp(getEmps());publishSurvey(true);$("em").style.display="none"};
+
+/* ---------- survey link ---------- */
+var SUB=lget("sub",null);
+function b64u(t){return enc(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return dec(t)}
+async function gh(c,path,method,body){
+var u="https://api.github.com/repos/"+encodeURIComponent(c.owner)+"/"+encodeURIComponent(c.repo)+"/contents/"+path.split("/").map(encodeURIComponent).join("/");
+if(method==="GET")u+="?ref="+encodeURIComponent(c.branch)+"&t="+Date.now();
+return fetch(u,{method:method,headers:{"Authorization":"Bearer "+c.token,"Accept":"application/vnd.github+json"},body:body?JSON.stringify(body):undefined,cache:"no-store"})}
+function svmsg(t){$("svm").textContent=t;$("svm").style.display=t?"block":"none"}
+async function publishSurvey(){
+if(!SUB)return false;
+try{
+var g=await gh(SUB,"survey.json","GET"),sha=null;
+if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error("GitHub "+g.status);
+var b={message:"survey",content:enc(JSON.stringify({q:getQ(),e:getEmps(),i:getInfo()})),branch:SUB.branch};
+if(sha)b.sha=sha;
+var p=await gh(SUB,"survey.json","PUT",b);
+if(!p.ok)throw new Error("GitHub "+p.status);
+return true}catch(e){svmsg("გამოქვეყნება ვერ მოხერხდა: "+e.message);return false}}
+$("tsv").onclick=function(){
+var e=$("sv");if(e.style.display==="block"){e.style.display="none";return}
+if(SUB){$("svo").value=SUB.owner;$("svr").value=SUB.repo;$("svb2").value=SUB.branch;$("svt").value=SUB.token}
+svmsg("");e.style.display="block"};
+$("svb").onclick=async function(){
+var c={owner:$("svo").value.trim(),repo:$("svr").value.trim(),branch:$("svb2").value.trim()||"main",token:$("svt").value.trim()};
+if(!c.owner||!c.repo||!c.token){svmsg("შეავსეთ ყველა ველი.");return}
+SUB=c;svmsg("");
+if(await publishSurvey()){lset("sub",c);
+var l=location.href.split("#")[0]+"#s="+b64u(JSON.stringify({o:c.owner,r:c.repo,b:c.branch,t:c.token}));
+$("svl").value=l;$("svl").style.display="block";svmsg("")}};
+$("svc").onclick=function(){var v=$("svl").value;if(!v){svmsg("ჯერ შექმენით ლინკი.");return}try{navigator.clipboard.writeText(v);$("svc").textContent="დაკოპირდა ✓"}catch(e){$("svl").select()}};
+async function importSubs(){
+if(!SUB||!isMaster())return;
+try{
+var r=await gh(SUB,"submissions","GET");if(!r.ok)return;
+var list=await r.json(),done=DB.imported;
+var fresh=list.filter(function(f){return f.type==="file"&&done.indexOf(f.name)<0});
+if(!fresh.length)return;
+var got=[];
+for(var i=0;i<fresh.length;i+=5){await Promise.all(fresh.slice(i,i+5).map(async function(f){
+var x=await gh(SUB,"submissions/"+f.name,"GET");
+if(x.ok){var j=await x.json();try{got.push({n:f.name,e:JSON.parse(dec(j.content))})}catch(e){}}}))}
+if(!got.length)return;
+await update(function(d){got.forEach(function(g){if(d.imported.indexOf(g.n)<0){d.imported.push(g.n);(d.history["სტუმარი"]=d.history["სტუმარი"]||[]).push(g.e)}})});
+updHC();st("ლინკით მიღებული ახალი შეფასებები: "+got.length)}catch(e){}}
+
+/* ---------- guest mode ---------- */
+async function guestStart(code){
+$("login").style.display="none";$("app").style.display="block";
+document.querySelector(".top .btns").style.display="none";$("st").style.display="none";
+$("gnw").style.display="block";$("go").textContent="გაგზავნა";$("rs").style.display="none";
+try{
+var c=JSON.parse(unb64u(code)),conf={owner:c.o,repo:c.r,branch:c.b,token:c.t};
+var r=await gh(conf,"survey.json","GET");if(!r.ok)throw new Error(r.status);
+var sv=JSON.parse(dec((await r.json()).content));
+G={q:sv.q,e:sv.e,i:sv.i||"",c:conf};fillEmp(sv.e);showInfo(G.i);renderQs()}
+catch(e){$("qs").textContent="გამოკითხვა ვერ ჩაიტვირთა. სცადეთ ლინკის ხელახლა გახსნა.";$("go").style.display="none"}}
+async function guestSubmit(){
+var w=$("warn");
+if(!$("emp").value){w.textContent="აირჩიეთ თანამშრომელი.";w.style.display="block";return}
+var Qs=getQ();
+for(var i=0;i<Qs.length;i++){if(ans[i]===undefined){w.textContent="გთხოვთ, უპასუხოთ ყველა კითხვას.";w.style.display="block";return}}
+var items=[],s=0;
+Qs.forEach(function(q,i){var p=3-ans[i];s+=p;items.push({q:q[0],a:q[ans[i]+1],p:p})});
+var max=Qs.length*3,e={name:$("emp").value,date:$("dt").value,items:items,score:s,max:max,pc:Math.round(s/max*100),comment:$("cm").value,guest:$("gname").value.trim()};
+$("go").disabled=true;w.style.display="none";
+try{
+var fn="submissions/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".json";
+var r=await gh(G.c,fn,"PUT",{message:"answer",content:enc(JSON.stringify(e)),branch:G.c.branch});
+if(!r.ok)throw new Error(r.status);
+$("app").innerHTML='<div class="card"><h2>მადლობა!</h2><p>თქვენი პასუხი გაიგზავნა.</p></div>'}
+catch(x){$("go").disabled=false;w.textContent="გაგზავნა ვერ მოხერხდა, სცადეთ თავიდან.";w.style.display="block"}}
+
+/* ---------- info (master) ---------- */
+$("tin").onclick=function(){var e=$("ie");if(e.style.display==="block"){e.style.display="none"}else{$("it").value=getInfo();e.style.display="block"}};
+$("ies").onclick=async function(){var t=$("it").value.trim();await update(function(d){d.info=t});showInfo(t);publishSurvey(true);$("ie").style.display="none"};
+
 /* ---------- start ---------- */
 (async function(){
+if(location.hash.indexOf("#s=")===0){guestStart(location.hash.slice(3));return}
 if(cfg){$("lg").disabled=true;st("");await pull();$("lg").disabled=false}
 if(sget("ok")==="1")showApp()})();
 </script>
