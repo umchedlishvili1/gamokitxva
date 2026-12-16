@@ -7,7 +7,7 @@
     "ev": true,
     "all": true,
     "ex": true,
-    "eq": false,
+    "eq": true,
     "ei": false,
     "ee": false
    }
