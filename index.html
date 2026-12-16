@@ -507,7 +507,7 @@ var b={message:"survey",content:enc(JSON.stringify({q:getQ(),e:getEmps(),i:getIn
 if(sha)b.sha=sha;
 var p=await gh(SUB,"survey.json","PUT",b);
 if(!p.ok)throw new Error("GitHub "+p.status);
-return true}catch(e){svmsg("გამოქვეყნება ვერ მოხერხდა: "+e.message);return false}}
+return true}catch(e){svmsg("გამოქვეყნება ვერ მოხერხდა: "+e.message+(/404/.test(e.message)?" (repository ვერ მოიძებნა, token-ს მასზე წვდომა არ აქვს ან branch არ არსებობს)":""));return false}}
 $("tsv").onclick=function(){
 var e=$("sv");if(e.style.display==="block"){e.style.display="none";return}
 if(SUB){$("svo").value=SUB.owner;$("svr").value=SUB.repo;$("svb2").value=SUB.branch;$("svt").value=SUB.token}
